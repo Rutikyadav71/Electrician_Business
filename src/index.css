@@ -1,0 +1,58 @@
+@import "tailwindcss";
+@theme { --color-navy: #0F172A; --color-volt: #FACC15; }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+body { color: var(--color-navy); font-family: system-ui, sans-serif; line-height: 1.6; }
+h1, h2 { line-height: 1.15; }
+:focus-visible { outline: 3px solid #d97706; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.title h2 { width: fit-content; max-width: 100%; opacity: 0; transform: translateX(-24px); transition: .6s; }
+.title h2::after { content: ""; display: block; height: 5px; width: 0; margin-top: .4rem; background: var(--color-volt); transition: width .8s .3s; }
+.title[data-on] h2 { opacity: 1; transform: none; }
+.title[data-on] h2::after { width: 100%; }
+.wipe > * { clip-path: inset(0 0 100% 0); transform: scale(.94); transition: clip-path .8s, transform .8s; }
+.wipe[data-on] > * { clip-path: inset(0); transform: none; }
+.delay-1 > * { transition-delay: .15s; }
+.delay-2 > * { transition-delay: .3s; }
+.hero > * { animation: rise .7s both; }
+.hero > :nth-child(2) { animation-delay: .15s; }
+.hero > :nth-child(3) { animation-delay: .3s; }
+.hero > :nth-child(4) { animation-delay: .45s; }
+.marquee { animation: slide 30s linear infinite; }
+.marquee:hover { animation-play-state: paused; }
+.float { animation: float 3s ease-in-out infinite; }
+.pulse { animation: glow 2.5s infinite; }
+@keyframes rise { from { opacity: 0; transform: translateY(20px); } }
+@keyframes slide { to { transform: translateX(-50%); } }
+@keyframes float { 50% { transform: translateY(-10px); } }
+@keyframes glow { 50% { box-shadow: 0 0 14px var(--color-volt); } }
+@media (prefers-reduced-motion: reduce) {
+  .title h2, .title h2::after, .wipe > * { transition: none; opacity: 1; transform: none; clip-path: none; }
+  .title h2::after { width: 100%; }
+  .hero > *, .marquee, .float, .pulse { animation: none; }
+}
+
+.svc { transition: transform .3s, box-shadow .3s; box-shadow: 0 4px 12px -4px rgba(15,23,42,.3); }
+.svc:hover { transform: translateY(-6px); box-shadow: 0 20px 30px -14px rgba(15,23,42,.5); }
+@media (prefers-reduced-motion: reduce) { .svc:hover { transform: none; } }
+
+.pat-circuit { background-image: url('/bg/tools-dark.svg'); background-size: 360px; }
+.pat-bolts { background-image: url('/bg/tools-light.svg'); background-size: 360px; }
+.pat-grid { background-image: url('/bg/tools-light.svg'); background-size: 420px; background-position: 120px 60px; }
+.drift { animation: drift 90s linear infinite; }
+.spin { animation: spin 24s linear infinite; }
+.neon { text-shadow: 0 0 26px rgba(255,255,255,.16); }
+.glow { color: #FACC15; animation: neon 3.4s ease-in-out infinite; text-shadow: 0 0 8px rgba(250,204,21,.85), 0 0 26px rgba(250,204,21,.55), 0 0 52px rgba(250,204,21,.35); }
+.logo-glow { filter: drop-shadow(0 0 14px rgba(250,204,21,.45)); animation: logoglow 3s ease-in-out infinite; }
+.flip { perspective: 1200px; }
+.flip .inner { position: relative; transition: transform .9s cubic-bezier(.2,.8,.2,1); transform-style: preserve-3d; }
+.flip .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip .back { transform: rotateY(180deg); }
+.flip[data-flipped] .inner, .flip:focus-visible .inner { transform: rotateY(180deg); }
+@media (hover: hover) { .flip[data-flipped] .inner { transform: none; } .flip:hover .inner, .flip:focus-visible .inner { transform: rotateY(180deg); } }
+.rise-late { animation: rise .8s .45s both; }
+@keyframes drift { to { background-position: 360px 360px; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes neon { 0%, 100% { text-shadow: 0 0 8px rgba(250,204,21,.85), 0 0 26px rgba(250,204,21,.55), 0 0 52px rgba(250,204,21,.35); } 50% { text-shadow: 0 0 4px rgba(250,204,21,.6), 0 0 12px rgba(250,204,21,.3); } 20%, 24% { opacity: .75; } 22% { opacity: 1; } }
+@keyframes logoglow { 50% { filter: drop-shadow(0 0 26px rgba(250,204,21,.8)); } }
+@media (prefers-reduced-motion: reduce) { .drift, .spin, .glow, .logo-glow, .rise-late { animation: none; } .flip .inner { transition: none; } }
