@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { Zap, Phone, Menu, X, Cable, Plug, Fan, Lightbulb, Search, ShieldCheck, Wrench, Bell, House, GraduationCap, IndianRupee, CalendarCheck, MapPin, Clock } from 'lucide-react'
-import { FaWhatsapp } from 'react-icons/fa6'
+import { Zap, Phone, Menu, X, Cable, Plug, Fan, Lightbulb, Search, ShieldCheck, Wrench, Bell, House, GraduationCap, IndianRupee, CalendarCheck, MapPin, Clock, Star, ExternalLink, Quote, ChevronLeft, ChevronRight } from 'lucide-react'
+import { FaWhatsapp, FaGoogle } from 'react-icons/fa6'
 import { business as b, enquiryMessage } from './config/business'
+import { google } from './config/google'
 
 const icons: Record<string, typeof Zap> = { cable: Cable, plug: Plug, fan: Fan, bulb: Lightbulb, search: Search, shield: ShieldCheck, wrench: Wrench, bell: Bell, home: House }
 const valid = (n: string) => /^[6-9]\d{9}$/.test(n)
@@ -15,7 +16,7 @@ const Call = ({ className = '' }) => tel ? <a href={tel} className={`${btn} bg-v
 const Wa = ({ className = '', label = 'WhatsApp Enquiry' }) => hello ? <a href={hello} target="_blank" rel="noopener noreferrer" className={`${btn} bg-green-700 text-white ${className}`}><FaWhatsapp size={20} />{label}</a> : null
 const Logo = ({ big = false }) => <a href="#home" aria-label={`${b.name} home`} className="flex items-center gap-3 font-bold leading-tight"><img src="/images/logo.webp" alt="" width="328" height="360" className={big ? 'h-24 w-auto' : 'h-14 w-auto md:h-16'} /><span className={big ? '' : 'hidden sm:block'}>{b.name}</span></a>
 
-function Reveal({ children, className = '', variant }: { children: ReactNode; className?: string; variant?: 'wipe' | 'title' }) {
+function Reveal({ children, className = '', variant }: { children: ReactNode; className?: string; variant?: 'wipe' | 'title' | 'stars' }) {
   const ref = useRef<HTMLDivElement>(null)
   const [on, set] = useState(false)
   useEffect(() => {
@@ -97,12 +98,92 @@ const faqs = [
   ['Can I request same-day service?', 'You can ask. It depends on availability that day and is not guaranteed.'],
 ]
 
+const hm = (t: string) => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}` }
+
+function OpenNow() {
+  const [open, setOpen] = useState<boolean | null>(null)
+  useEffect(() => {
+    const check = () => {
+      const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date())
+      const now = Number(p.find(x => x.type === 'hour')!.value) * 60 + Number(p.find(x => x.type === 'minute')!.value)
+      const [oh, om] = b.hours.opens.split(':').map(Number), [ch, cm] = b.hours.closes.split(':').map(Number)
+      setOpen(now >= oh * 60 + om && now < ch * 60 + cm)
+    }
+    check()
+    const t = setInterval(check, 60000)
+    return () => clearInterval(t)
+  }, [])
+  if (open === null) return null
+  return <p className={`inline-flex w-fit items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold ${open ? 'bg-green-100 text-green-900' : 'bg-slate-200 text-slate-800'}`}><span className={`size-2.5 rounded-full ${open ? 'dot bg-green-600' : 'bg-slate-500'}`} />{open ? `Open now · until ${hm(b.hours.closes)}` : `Closed now · opens ${hm(b.hours.opens)}`}</p>
+}
+
+function ReviewCarousel() {
+  const list = google.reviews
+  const ref = useRef<HTMLDivElement>(null)
+  const [i, setI] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const go = (n: number) => { const el = ref.current; if (el) el.scrollTo({ left: ((n + list.length) % list.length) * el.clientWidth, behavior: 'smooth' }) }
+  useEffect(() => {
+    if (paused || list.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const t = setTimeout(() => go(i + 1), 5000)
+    return () => clearTimeout(t)
+  }, [i, paused, list.length])
+  if (!list.length) return null
+  const arrow = 'grid size-11 place-items-center rounded-full border-2 border-navy transition hover:bg-volt'
+  return <Reveal variant="wipe"><div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)} onTouchStart={() => setPaused(true)} className="rounded-2xl bg-white p-3 shadow-md ring-1 ring-slate-200">
+    <div ref={ref} onScroll={e => setI(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))} role="region" aria-roledescription="carousel" aria-label="Customer reviews" tabIndex={0} className="no-bar flex snap-x snap-mandatory overflow-x-auto">
+      {list.map((rv, k) => <figure key={rv.name + rv.text} role="group" aria-label={`Review ${k + 1} of ${list.length}`} data-active={k === i || undefined} className="rev min-w-full snap-center">
+        <div className="flex h-full flex-col rounded-xl bg-slate-50 p-5"><Quote className="text-volt" size={32} /><blockquote className="mt-2 line-clamp-6 text-lg">{rv.text}</blockquote><figcaption className="mt-auto flex items-center gap-2 pt-4 font-semibold"><FaGoogle />{rv.name}</figcaption></div>
+      </figure>)}
+    </div>
+    {list.length > 1 && <div className="mt-3 flex items-center justify-between gap-3">
+      <button onClick={() => go(i - 1)} aria-label="Previous review" className={arrow}><ChevronLeft /></button>
+      <div className="flex flex-1 flex-col items-center gap-2">
+        <div className="flex gap-2">{list.map((rv, k) => <button key={rv.name + k} onClick={() => go(k)} aria-label={`Show review ${k + 1}`} className={`h-2.5 rounded-full transition-all ${k === i ? 'w-7 bg-navy' : 'w-2.5 bg-slate-300'}`} />)}</div>
+        <div className="h-1 w-full max-w-40 overflow-hidden rounded bg-slate-200">{!paused && <span key={i} className="bar block h-full bg-volt" />}</div>
+      </div>
+      <button onClick={() => go(i + 1)} aria-label="Next review" className={arrow}><ChevronRight /></button>
+    </div>}
+  </div></Reveal>
+}
+
+function GoogleSection() {
+  const r = google.rating
+  const link = `${btn} gap-2 border-2 border-navy bg-white text-navy`
+  return <Section id="reviews" title="Find us on Google" intro="See our rating, read what customers say and check our service area on the map.">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="flex min-w-0 flex-col gap-5">
+        <OpenNow />
+        {r && <Reveal variant="wipe"><div className="rounded-2xl bg-navy p-6 text-white shadow-lg">
+          <p className="flex items-center gap-2 font-semibold text-slate-200"><FaGoogle />Google rating</p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <span className="glow text-6xl font-extrabold">{r.score.toFixed(1)}</span>
+            <div>
+              <Reveal variant="stars" className="flex gap-1" >{[0, 1, 2, 3, 4].map(i => <Star key={i} size={28} className="text-volt" fill={i < Math.round(r.score) ? 'currentColor' : 'none'} style={{ animationDelay: `${i * 120}ms` }} />)}</Reveal>
+              <p className="mt-1 text-slate-200">Based on {r.count} Google review{r.count === 1 ? '' : 's'}</p>
+            </div>
+          </div>
+        </div></Reveal>}
+        <ReviewCarousel />
+        <div className="flex flex-col gap-3 sm:flex-row">
+          {google.profileUrl && <a href={google.profileUrl} target="_blank" rel="noopener noreferrer" className={link}><FaGoogle />See us on Google<ExternalLink size={16} /></a>}
+          {google.reviewUrl && <a href={google.reviewUrl} target="_blank" rel="noopener noreferrer" className={`${btn} gap-2 bg-volt text-navy`}><Star size={18} />Write a review</a>}
+        </div>
+      </div>
+      <Reveal variant="wipe" className="lg:sticky lg:top-28 lg:self-start"><div className="flex h-96 flex-col overflow-hidden rounded-2xl border-4 border-navy bg-navy shadow-lg lg:h-[34rem]">
+        <div className="relative min-h-0 flex-1 bg-slate-200"><iframe title={`Map of ${b.areas[0]}`} src={google.mapEmbedUrl} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="absolute inset-0 size-full" /></div>
+        <p className="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-white md:text-base"><span className="ping relative grid size-8 shrink-0 place-items-center rounded-full bg-volt text-navy"><MapPin size={16} /></span>Service area: {b.areas[0]}</p>
+      </div></Reveal>
+    </div>
+  </Section>
+}
+
 function FlipCard() {
   const [on, setOn] = useState(false)
-  return <button type="button" onClick={() => setOn(!on)} data-flipped={on || undefined} aria-label="Flip the card to see the RY Electrician logo" className="flip rise-late mx-auto block aspect-[4/5] w-full max-w-sm cursor-pointer">
+  return <button type="button" onClick={() => setOn(!on)} data-flipped={on || undefined} aria-label="Flip the card to see the RY Electrician logo" className="flip rise-late mx-auto block aspect-[3/4] w-full max-w-sm cursor-pointer">
     <span className="inner block size-full">
       <span className="face front block overflow-hidden rounded-2xl border-4 border-volt shadow-[0_0_40px_rgba(250,204,21,.25)]">
-        <img src={b.heroImage} alt={`${b.owner}, electrician, standing beside an electricity meter panel`} width="759" height="949" className="size-full object-cover" />
+        <img src={b.heroImage} alt="Electrician fitting circuit breakers in a distribution panel" width="864" height="1152" className="size-full object-cover" />
         <span className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-navy/85 px-3 py-1 text-xs font-semibold whitespace-nowrap text-volt">Hover or tap to flip</span>
       </span>
       <span className="face back pat-circuit grid place-items-center rounded-2xl border-4 border-volt bg-navy p-6">
@@ -161,7 +242,7 @@ export default function App() {
       </Section>
       <Section id="about" title="Meet Your Local Electrician">
         <div className="grid items-center gap-8 md:grid-cols-2"><p className="border-l-4 border-volt pl-5 text-lg">My name is Rutik Yadav, and I have completed ITI training in the Wireman trade. I provide local electrical installation, repair and maintenance services in Pune, with a focus on safety, quality workmanship and customer satisfaction. My goal is to provide convenient and dependable electrical solutions at reasonable prices.</p>
-        {b.boardImage && <figure><a href={b.boardImage} target="_blank" rel="noopener"><img src={b.boardImage} loading="lazy" width="1600" height="874" alt="Wiring practice board with switches, lamps, MCB and conduit wiring" className="h-auto w-full rounded-xl" /></a><figcaption className="mt-2 text-sm">Wiring practice board, Govt. ITI Purandar (Saswad), Pune. Wireman batch 2019–2021. Tap to enlarge.</figcaption></figure>}
+        {b.boardImage && <figure className="group overflow-hidden rounded-2xl shadow-lg ring-4 ring-volt"><img src={b.boardImage} loading="lazy" width="1344" height="756" alt="Electrician working on a distribution panel, a ceiling fan, a ceiling light and a wall socket" className="h-auto w-full transition duration-700 group-hover:scale-105 motion-reduce:transform-none" /></figure>}
         </div>
       </Section>
       <Section id="why" title="Why choose us" tone="bg-slate-100 pat-bolts">
@@ -180,6 +261,7 @@ export default function App() {
       <Section id="how" title="How it works" tone="bg-slate-100 pat-bolts">
         <ol className="grid gap-4 md:grid-cols-4">{steps.map((s, i) => <li key={s} className="rounded-xl bg-white p-5"><span className="mb-3 grid size-10 place-items-center rounded-full bg-navy font-bold text-volt">{i + 1}</span>{s}</li>)}</ol>
       </Section>
+      <GoogleSection />
       <Section id="contact" title="Contact">
         <div className="grid gap-8 md:grid-cols-[2fr_3fr]">
           <div className="flex flex-col items-start gap-4">
@@ -198,7 +280,7 @@ export default function App() {
     <footer className="pat-circuit bg-navy px-4 pt-12 pb-28 text-slate-200 md:pb-24"><div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-3">
       <div><Logo big /><p className="mt-3">{b.hours.label}<br />{b.areas.join(', ')}</p></div>
       <nav aria-label="Footer" className="flex flex-col">{links}</nav>
-      <div className="flex flex-col gap-2">{tel && <a href={tel}>Phone: {b.phone}</a>}{hello && <a href={hello}>WhatsApp: {b.whatsapp}</a>}{b.googleUrl && <a href={b.googleUrl}>Google Business Profile</a>}</div>
+      <div className="flex flex-col gap-2">{tel && <a href={tel}>Phone: {b.phone}</a>}{hello && <a href={hello}>WhatsApp: {b.whatsapp}</a>}{(google.profileUrl || b.googleUrl) && <a href={google.profileUrl || b.googleUrl} target="_blank" rel="noopener noreferrer">Google Business Profile</a>}</div>
     </div><p className="mx-auto mt-8 max-w-6xl text-sm">© {new Date().getFullYear()} {b.name}</p></footer>
     {hello && <a href={hello} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" className="fixed right-5 bottom-5 z-30 hidden rounded-full bg-green-700 p-4 text-white shadow-lg md:block"><FaWhatsapp /></a>}
     <div className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-slate-200 bg-white p-2 pb-[max(.5rem,env(safe-area-inset-bottom))] md:hidden"><Call className="flex-1" /><Wa className="flex-1" label="WhatsApp" /></div>

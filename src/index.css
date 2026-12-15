@@ -56,3 +56,22 @@ h1, h2 { line-height: 1.15; }
 @keyframes neon { 0%, 100% { text-shadow: 0 0 8px rgba(250,204,21,.85), 0 0 26px rgba(250,204,21,.55), 0 0 52px rgba(250,204,21,.35); } 50% { text-shadow: 0 0 4px rgba(250,204,21,.6), 0 0 12px rgba(250,204,21,.3); } 20%, 24% { opacity: .75; } 22% { opacity: 1; } }
 @keyframes logoglow { 50% { filter: drop-shadow(0 0 26px rgba(250,204,21,.8)); } }
 @media (prefers-reduced-motion: reduce) { .drift, .spin, .glow, .logo-glow, .rise-late { animation: none; } .flip .inner { transition: none; } }
+
+.stars svg { opacity: 0; transform: scale(.3); }
+.stars[data-on] svg { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+.dot { animation: blink 1.6s infinite; }
+.ping { isolation: isolate; }
+.ping::after { content: ""; position: absolute; inset: 0; border-radius: 9999px; background: var(--color-volt); z-index: -1; animation: ping 1.8s ease-out infinite; }
+@keyframes pop { to { opacity: 1; transform: none; } }
+@keyframes blink { 50% { opacity: .35; } }
+@keyframes ping { to { transform: scale(2.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .stars svg { opacity: 1; transform: none; animation: none; } .dot, .ping::after { animation: none; } }
+
+.no-bar { scrollbar-width: none; }
+.no-bar::-webkit-scrollbar { display: none; }
+.rev { padding: 0 .25rem; }
+.rev > div { opacity: .35; transform: scale(.94); transition: opacity .5s, transform .5s; }
+.rev[data-active] > div { opacity: 1; transform: none; }
+.bar { transform-origin: left; animation: fill 5s linear both; }
+@keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .rev > div { opacity: 1; transform: none; transition: none; } .bar { animation: none; } }
