@@ -75,3 +75,6 @@ h1, h2 { line-height: 1.15; }
 .bar { transform-origin: left; animation: fill 5s linear both; }
 @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .rev > div { opacity: 1; transform: none; transition: none; } .bar { animation: none; } }
+
+html[lang='hi-IN'] body, html[lang='mr-IN'] body { line-height: 1.75; }
+html[lang='hi-IN'] :is(h1, h2, h3), html[lang='mr-IN'] :is(h1, h2, h3) { line-height: 1.4; }

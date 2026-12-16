@@ -1,3 +1,4 @@
+import { t } from '../i18n.ts'
 export const business = {
   name: 'Rutik Yadav Electrician',
   owner: 'Rutik Yadav',
@@ -30,11 +31,11 @@ export const business = {
 export type Enquiry = Partial<Record<'name' | 'phone' | 'locality' | 'service' | 'problem' | 'when' | 'property', string>>
 
 export const enquiryMessage = (v: Enquiry = {}) => {
-  const line = (label: string, value?: string) => `• ${label}:${value ? ` ${value}` : ''}`
-  return [`Hello ${business.name},`, '', 'I need electrical services.', '',
+  const line = (label: string, value?: string) => `• ${t(label)}:${value ? ` ${value}` : ''}`
+  return [t('Hello {name},', { name: business.name }), '', t('I need electrical services.'), '',
     line('Name', v.name), ...(v.phone ? [line('Phone', v.phone)] : []), line('Location / Area', v.locality),
     line('Service Required', v.service), line('Electrical Problem', v.problem),
     line('Preferred Date & Time', v.when), line('Property Type (Home/Shop/Office)', v.property), '',
-    'Please confirm your availability and estimated visiting charges.', '',
-    'I will share photos/videos of the problem if required.', '', 'Thank you!'].join('\n')
+    t('Please confirm your availability and estimated visiting charges.'), '',
+    t('I will share photos/videos of the problem if required.'), '', t('Thank you!')].join('\n')
 }
