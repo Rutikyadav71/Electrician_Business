@@ -7,8 +7,8 @@ export const business = {
   hours: { opens: '08:00', closes: '20:00', label: '8:00 AM – 8:00 PM' },
   areas: ['Pisoli, Pune - 411060'],
   city: 'Pune', region: 'Maharashtra',
-  siteUrl: '',   // e.g. 'https://your-site.vercel.app' (no trailing slash)
-  googleUrl: '', // Google Business Profile link
+  siteUrl: 'https://rutikyadav-electrician.pages.dev',   // e.g. 'https://your-site.vercel.app' (no trailing slash)
+  googleUrl: 'https://maps.app.goo.gl/W3feEgf6NjN1ziTz8', // Google Business Profile link
   heroImage: '/images/electrician.jpg',
   boardImage: '/images/wiring-board.jpg',
   // Pexels stock photos; '' or [] hides them
@@ -33,9 +33,9 @@ export type Enquiry = Partial<Record<'name' | 'phone' | 'locality' | 'service' |
 export const enquiryMessage = (v: Enquiry = {}) => {
   const line = (label: string, value?: string) => `• ${t(label)}:${value ? ` ${value}` : ''}`
   return [t('Hello {name},', { name: business.name }), '', t('I need electrical services.'), '',
-    line('Name', v.name), ...(v.phone ? [line('Phone', v.phone)] : []), line('Location / Area', v.locality),
-    line('Service Required', v.service), line('Electrical Problem', v.problem),
-    line('Preferred Date & Time', v.when), line('Property Type (Home/Shop/Office)', v.property), '',
-    t('Please confirm your availability and estimated visiting charges.'), '',
-    t('I will share photos/videos of the problem if required.'), '', t('Thank you!')].join('\n')
+  line('Name', v.name), ...(v.phone ? [line('Phone', v.phone)] : []), line('Location / Area', v.locality),
+  line('Service Required', v.service), line('Electrical Problem', v.problem),
+  line('Preferred Date & Time', v.when), line('Property Type (Home/Shop/Office)', v.property), '',
+  t('Please confirm your availability and estimated visiting charges.'), '',
+  t('I will share photos/videos of the problem if required.'), '', t('Thank you!')].join('\n')
 }
